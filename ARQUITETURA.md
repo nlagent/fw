@@ -37,8 +37,8 @@ O framework opera em **três camadas** verticais e **três níveis hierárquicos
 
 | Nível        | Função                | Agentes                               | Protocolo  | Impacto Educacional |
 |--------------|-----------------------|---------------------------------------|------------|---------------------|
-| Estratégico  | Consolidação regional | Agente Orquestrador CRE               | A2A Tasks  | Visão integrada de 680 escolas para planejamento de políticas regionais |
-| Tático       | Operações por domínio | Transporte, Alimentação, Frequência   | MCP Context| Gestão operacional que impacta diretamente 475.000 estudantes |
+| Estratégico  | Consolidação regional | Agente Orquestrador CRE               | A2A Tasks  | Visão integrada das escolas da região para planejamento de políticas regionais |
+| Tático       | Operações por domínio | Transporte, Alimentação, Frequência   | MCP Context| Gestão operacional de interesse dos estudantes da rede |
 | Operacional  | Persistência          | SheetRepository, DriveService, Cache  | Acesso direto| Dados estruturados em infraestrutura acessível (Sheets-as-Database) |
 
 ---
@@ -284,7 +284,7 @@ Sequência de estabelecimento de conexão:
 
 ---
 
-## 7. Taxonomia de Módulos (SEDF — 70 módulos)
+## 7. Taxonomia de Módulos (SEDF)
 
 | Camada               | Componentes                                                          | Função                          |
 |----------------------|----------------------------------------------------------------------|---------------------------------|
@@ -295,13 +295,7 @@ Sequência de estabelecimento de conexão:
 
 ### Métricas Estruturais
 
-| Métrica              | Valor  |
-|----------------------|--------|
-| Total de Módulos     | 70     |
-| Padrão IIFE          | 100%   |
-| Funções Expostas     | 485+   |
-| Referências Cruzadas | 234    |
-| Serviços de Contexto | 4      |
+Os dois sistemas somam 386 módulos `.gs`, dos quais 34,7% no padrão IIFE, e cerca de 350 mil linhas não vazias (referência: 30/10/2026).
 
 ---
 
@@ -534,10 +528,12 @@ O(n x log(|O|) + n x T_oracle)
 
 **Otimizacoes implementadas**:
 - Cache de traducoes frequentes em CacheService (TTL configuravel)
-- Processamento em lote para multiplas consultas (reduz latencia em 76,5%)
-- Throughput resultante: 1.240 msg/s (IC 95%: 1.180-1.300)
+- Processamento em lote para multiplas consultas
+- Em laboratorio, relataram-se 1.240 msg/s (IC 95%: 1.180-1.300)
 
 ### Analise de Perdas Semanticas
+
+> **Alcance destes números.** São do experimento de laboratório relatado na dissertação (12.500 mensagens, 80% sintéticas), não de produção na SEDF. A rubrica de avaliação e a linha de base ainda não foram documentadas, e o código deste repositório **não os reproduz**.
 
 As perdas semanticas residuais concentram-se em tres categorias:
 
@@ -559,5 +555,5 @@ A arquitetura adota a **falha progressiva** (graceful degradation) para assegura
 
 - **EventStore**: Registro imutável e sequencial de transações para auditoria forense e replay automático — essencial para reconstituir decisões algorítmicas em auditorias do FUNDEB
 - **Notificações estruturadas**: Falhas de mapeamento geram eventos no EventBus com estratégias de recuperação (decomposição recursiva, delegação dinâmica, oráculos epistêmicos)
-- **Completude do Mapeamento (Teorema 3)**: Para todo `c` em Cap(P1), existe `c'` em Cap(P2) tal que M(c) = c' ou M(c) = bottom -- a notação bottom garante notificação explícita quando não há correspondência
+- **Completude do Mapeamento (Propriedade Desejada 3)**: Para todo `c` em Cap(P1), existe `c'` em Cap(P2) tal que M(c) = c' ou M(c) = bottom -- a notação bottom garante notificação explícita quando não há correspondência
 - **Auditabilidade como princípio**: Cada decisão algorítmica é rastreável, permitindo que gestores, auditores e órgãos de controle verifiquem a cadeia completa de raciocínio que levou a uma ação sobre dados de estudantes

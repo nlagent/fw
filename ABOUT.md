@@ -11,13 +11,12 @@ Vivemos em uma era de **infodemia** e fragmentação de sistemas. O NL-Agent res
 - **Unificação de Protocolos**: Integra e traduz dinamicamente entre **MCP** (Model Context Protocol), **A2A** (Agent-to-Agent), **ANP** (Agent Network Protocol) e **ACP** (Agent Communication Protocol).
 - **Dualidade Cognitiva (System 1 & 2)**: Roteamento inteligente de tarefas entre LLMs (rápido/intuitivo) para tradução e LRMs (analítico/lógico) para raciocínio complexo e compliance.
 - **Isolamento via IIFE/MCP**: Unidade básica de agência que garante segurança e minimização de dados, validada em sistemas governamentais críticos (SEDF).
-- **Tradução Semântica Oracular**: Algoritmo que preserva a intenção original com taxas comprovadas de preservação semântica superiores a **93,6%**.
+- **Tradução Semântica Oracular**: Algoritmo que busca preservar a intenção original. Em laboratório, relatou-se preservação média de 93,6%, que o código deste repositório não reproduz.
 
 ## 📊 Impacto e Validação
 
-O framework é validado empiricamente em cenários de alta complexidade na **Secretaria de Estado de Educação do DF (SEDF)** e na **Universidade do Distrito Federal (UnDF)**:
-- **Escala**: Atendimento a 475.000 estudantes e gestão de 680 escolas.
-- **Eficiência**: Redução de **94%** no tempo de consolidação de dados e **97%** na taxa de erro em prestação de contas (FUNDEB/PDDE).
+O framework tem como campo de estudo a **Secretaria de Estado de Educação do DF (SEDF)** e na **Universidade do Distrito Federal (UnDF)**:
+- **Campo de estudo**: protótipos de transporte e alimentação escolar da SEDF; a rede tem 448.103 estudantes e 855 escolas.
 - **Paradigma**: Implementa a **Autonomia Supervisionada**, onde humanos atuam como gerentes de agentes e auditores ontológicos.
 
 ## 📂 Estrutura Modular

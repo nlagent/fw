@@ -18,7 +18,7 @@
 | 8  | Operadores Epistêmicos (K1–K3)                               | 5        |
 | 9  | Atos de Fala e Performativos                                 | 5        |
 | 10 | Definições Formais do Framework                              | 5        |
-| 11 | Teoremas e Proposições                                       | 5        |
+| 11 | Propriedades e Proposições                                       | 5        |
 | 12 | Mapeamentos de Capacidades MCP↔A2A                           | 5        |
 | 13 | Módulos IIFE na SEDF                                         | 5        |
 | 14 | Ciclo de Vida de Tarefas A2A                                 | 5        |
@@ -60,31 +60,18 @@
 | D4 | Oráculo Epistêmico       | `O = ⟨D, Q, R, φ⟩`                              |
 | D5 | Negociação Semântica     | `N = ⟨m₁, m₂, ..., mₙ⟩`                        |
 
-### T11 — Teoremas e Proposições
+### T11 — Propriedades e Proposições
 
 | #  | Nome                     | Formulação                                      |
 |----|--------------------------|--------------------------------------------------|
 | T1 | Aproximação Oracular     | `lim P(L(q) = O(q)) = 1 − ε`                    |
-| T2 | Preservação Semântica    | `|S(m) − S(T(m))| ≤ ε`                           |
-| T3 | Completude do Mapeamento | `∀c ∈ Cap(P₁), ∃c' ∈ Cap(P₂): M(c) = c' ∨ ⊥`  |
+| PD2 | Preservação Semântica    | `|S(m) − S(T(m))| ≤ ε`                           |
+| PD3 | Completude do Mapeamento | `∀c ∈ Cap(P₁), ∃c' ∈ Cap(P₂): M(c) = c' ∨ ⊥`  |
 | P1 | Complexidade de Tradução | `O(n × log(|O|) + n × T_oracle)`                |
 
-### T21 — Métricas de Eficiência Operacional
+### T24 — Desempenho em laboratório (12.500 mensagens)
 
-| Métrica                            | Antes              | Depois                 | Redução |
-|------------------------------------|--------------------|-----------------------|---------|
-| Tempo de consolidação de dados     | 4–8 horas (manual) | 15–30 minutos (auto.) | 94%     |
-| Taxa de erro em prestação de contas| 12% inconsistências| 0,3% inconsistências  | 97%     |
-| Cobertura de validação em tempo real| 0% (em lote)      | 100% (por transação)  | —       |
-
-### T22 — Capacidade Institucional
-
-| Métrica                           | Antes                            | Depois                        |
-|-----------------------------------|----------------------------------|------------------------------ |
-| Tempo de resposta a auditorias    | 5–10 dias úteis                  | 2–4 horas                    |
-| Autonomia das unidades escolares  | Dependência da CRE para relatórios| Geração autônoma via dashboard|
-
-### T24 — Desempenho do Framework (12.500 mensagens)
+> **Alcance destes números.** São do experimento de laboratório relatado na dissertação (12.500 mensagens, 80% sintéticas), não de produção na SEDF. A rubrica de avaliação e a linha de base ainda não foram documentadas, e o código deste repositório **não os reproduz**.
 
 | Métrica                   | Valor   | IC 95%           |
 |---------------------------|---------|------------------|

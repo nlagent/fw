@@ -2,7 +2,7 @@
 
 > **Interoperabilidade Semântica para Sistemas Multi-Agentes na Gestão Educacional via Lógica Natural**
 >
-> Framework unificado que integra os protocolos **MCP** (Model Context Protocol), **A2A** (Agent-to-Agent), **ANP** (Agent Network Protocol) e **ACP** (Agent Communication Protocol) sob princípios de Lógica Natural (NL), mediados por oráculos epistêmicos baseados em LLMs/LRMs — validado empiricamente na gestão de transporte e alimentação escolar para 475.000 estudantes.
+> Framework unificado que integra os protocolos **MCP** (Model Context Protocol), **A2A** (Agent-to-Agent), **ANP** (Agent Network Protocol) e **ACP** (Agent Communication Protocol) sob princípios de Lógica Natural (NL), mediados por oráculos epistêmicos baseados em LLMs/LRMs — com os sistemas de transporte e alimentação escolar da SEDF, ainda em protótipo, como campo de estudo.
 
 ---
 
@@ -39,7 +39,7 @@ Nascido das necessidades reais da gestão educacional pública, o framework tran
 A **infodemia** contemporânea impõe uma carga cognitiva intensa sobre gestores educacionais, exigindo a evolução do profissional de mero executor de tarefas para um **"gerente de agentes"**, capaz de governar parceiros cognitivos e validar processos de raciocínio contextual. Na educação pública, isso se manifesta em desafios concretos:
 
 - **Silos informacionais**: Sistemas isolados de matrícula, frequência, transporte e alimentação que não se comunicam
-- **Escala operacional esmagadora**: Monitoramento de rotas para 9.000 estudantes em 300+ linhas de transporte; controle de gêneros alimentícios em 680 escolas com 350 mil refeições diárias
+- **Escala da rede**: 70.191 estudantes transportados e 855 escolas; há ainda os valores, a confirmar, de mais de 300 linhas e 383.900 refeições por dia
 - **Pressão regulatória**: Inconsistências em prestações de contas PDDE e FUNDEB geram glosas que comprometem o financiamento escolar
 - **Heterogeneidade ontológica**: Conceitos como "aluno" são representados de formas divergentes entre sistemas de transporte (matrícula), alimentação (código nutricional) e frequência (registro diário)
 - **Incompletude epistêmica**: Lacunas no conhecimento compartilhado sobre normas orçamentárias dinâmicas entre Entidades Executoras e Unidades Escolares
@@ -51,18 +51,11 @@ O framework implementa uma **arquitetura cognitiva híbrida** que distingue a ve
 1. **Dualidade Cognitiva** — LLMs (System 1: rápido, intuitivo) para interface e triagem + LRMs (System 2: lento, deliberativo) para compliance FUNDEB e cálculos orçamentários
 2. **Mediação Oracular** — Oráculos epistêmicos baseados em LLMs para tradução semântica entre domínios educacionais heterogêneos
 3. **Tradução Semântica** — Algoritmo que preserva intenção original na comunicação entre agentes de transporte, alimentação e frequência escolar
-4. **Isolamento Contextual** — Padrão IIFE como unidade básica de agência MCP, garantindo que dados sensíveis de 475.000 estudantes permaneçam em silos seguros
+4. **Isolamento Contextual** — Padrão IIFE como analogia intraprocesso ao isolamento de contexto do MCP
 
-### Resultados Comprovados na Gestão Educacional
+### Situação do Projeto
 
-| Métrica                           | Antes         | Depois          | Melhoria |
-|-----------------------------------|---------------|-----------------|----------|
-| Tempo de consolidação de dados    | 4–8 horas     | 15–30 minutos   | **94%**  |
-| Taxa de erro em prestação contas  | 12%           | 0,3%            | **97%**  |
-| Interoperabilidade semântica      | 42%           | 93,6%           | **123%** |
-| Preservação semântica média       | 0,72          | 0,923           | **28%**  |
-| Carga cognitiva (NASA-TLX)        | Alta          | Reduzida em 76% | **76%**  |
-| Resposta a auditorias             | 5–10 dias     | 2–4 horas       | **98%**  |
+Este repositório é uma implementação de referência, em estágio inicial. Os sistemas da SEDF estudados são protótipos, e não há medição antes e depois de implantação. Os dados de laboratório estão em [Métricas de Validação](#métricas-de-validação), com seus limites.
 
 ---
 
@@ -76,9 +69,9 @@ A **infodemia** contemporânea exige uma evolução fundamental no perfil do pro
 
 | Sistema | Escala | Desafio Diário |
 |---------|--------|----------------|
-| **SGTE** — Transporte Escolar | 9.000 alunos, 300+ linhas, ~1.200 viagens/dia | Otimizar rotas respeitando janelas de tempo e condições de tráfego em tempo real |
-| **SGAE** — Alimentação Escolar | 680 escolas, 350 mil refeições/dia | Garantir que cardápios atendam 30% das necessidades nutricionais (PNAE) e verificar elegibilidade de notas fiscais |
-| **FUNDEB/PDDE** | 475.000 estudantes | Assegurar conformidade regulatória rigorosa na execução de recursos públicos, evitando glosas |
+| **SGTE** — Transporte Escolar | 70.191 estudantes transportados, mais de 300 linhas (a confirmar) | Otimizar rotas respeitando janelas de tempo e condições de tráfego (proposta) |
+| **SGAE** — Alimentação Escolar | 855 escolas, 383.900 refeições/dia (a confirmar) | Garantir que cardápios atendam 30% das necessidades nutricionais (PNAE) e verificar elegibilidade de notas fiscais |
+| **FUNDEB/PDDE** | 448.103 estudantes na rede (Censo Escolar 2025) | Aplicação futura: conformidade na execução de recursos públicos |
 
 Esses profissionais enfrentam o que se pode chamar de **silos de inteligência**: sistemas isolados de matrícula, frequência, transporte e alimentação que não compartilham contexto semântico. Um "aluno" é representado de formas divergentes — por matrícula no transporte, por código nutricional na alimentação, por registro diário na frequência — gerando inconsistências que, quando não detectadas a tempo, resultam em **glosas financeiras** que comprometem o financiamento de escolas inteiras.
 
@@ -122,7 +115,7 @@ Uma contribuição significativa do framework reside na demonstração de que **
 - **Governança inerente** — autenticação OAuth2 transparente e herança de permissões da planilha-pai
 - **Prova de conceito replicável** — qualquer rede de ensino municipal ou estadual pode adaptar a solução sem dependência de vendors corporativos
 
-Essa abordagem comprova que a sofisticação arquitetural não requer sofisticação financeira, pavimentando o caminho para que escolas e coordenações regionais de todo o Brasil implementem soluções semelhantes com recursos disponíveis.
+Essa abordagem sugere que a sofisticação arquitetural não requer sofisticação financeira, abrindo caminho para que escolas e coordenações regionais de todo o Brasil implementem soluções semelhantes com recursos disponíveis.
 
 ---
 
@@ -167,7 +160,7 @@ Mensagem de entrada
 - **Viés**: Contexto & Tools
 - **Primitivos**: Resources, Tools, Prompts
 - **Transporte**: JSON-RPC 2.0
-- **Implementação SEDF**: Padrão IIFE_MODULE_PATTERN (100% de adesão)
+- **Na SEDF**: o padrão IIFE, em 34,7% dos módulos `.gs`, é uma analogia parcial
 
 ### A2A — Agent-to-Agent Protocol
 
@@ -383,7 +376,9 @@ const MeuAgente = (function() {
 
 ## Métricas de Validação
 
-### Desempenho do Framework (12.500 mensagens)
+### Desempenho em laboratório (12.500 mensagens)
+
+> **Alcance destes números.** São do experimento de laboratório relatado na dissertação (12.500 mensagens, 80% sintéticas), não de produção na SEDF. A rubrica de avaliação e a linha de base ainda não foram documentadas, e o código deste repositório **não os reproduz**.
 
 | Métrica                   | Valor   | IC 95%           |
 |---------------------------|---------|------------------|
@@ -407,6 +402,8 @@ const MeuAgente = (function() {
 
 ### NASA-TLX Adaptado (Workflows)
 
+> Estudo exploratório com estudantes da UnDF, N=5. Não permite generalizar.
+
 | Dimensão      | Enxame Autônomo | Híbrido (NL) | Manual   |
 |---------------|-----------------|--------------|----------|
 | Carga Mental  | 6.0 (±0.8)      | 5.4 (±0.6)   | 2.8      |
@@ -420,7 +417,7 @@ const MeuAgente = (function() {
 
 ### 1. Assistente de Pesquisa Multi-Modal
 
-Integra agentes MCP (busca em bases acadêmicas), A2A (análise com modelos de raciocínio) e ACP (síntese com templates de escrita) para pesquisa acadêmica automatizada. Melhoria: **76,5%** de redução em retrabalho, **19,2%** na latência e **20,9%** na taxa de sucesso.
+Integra agentes MCP (busca em bases acadêmicas), A2A (análise com modelos de raciocínio) e ACP (síntese com templates de escrita) para pesquisa acadêmica automatizada. Em um cenário de uso, comparado à condição sem o *framework*, relatam-se retrabalho 76,5% menor, latência 19,2% menor e taxa de sucesso 20,9% maior (linha de base ainda a documentar).
 
 ### 2. Orquestração de Pipeline de Dados
 
@@ -430,13 +427,13 @@ Coordenação multi-protocolo em 4 estágios: `ingest (MCP)` → `transform (A2A
 
 Protocolos formais de negociação semântica (`propose → counter → accept/reject`) com três propriedades desejáveis: (N1) **Terminação** em tempo finito, (N2) **Racionalidade** — aceitação somente se melhora a utilidade, (N3) **Eficiência de Pareto** — resultado ótimo sem prejudicar outros agentes.
 
-### 4. Gestão Educacional SEDF (Validação Empírica)
+### 4. Gestão Educacional SEDF (campo de estudo)
 
-- **SGTE** — Transporte Escolar: 9.000 alunos, 300+ linhas, ~1.200 viagens/dia
-- **SGAE** — Alimentação Escolar: 680 escolas, 350 mil refeições/dia
-- **Codebase**: ~215.000 linhas combinadas, 70 módulos MCP, 100% adesão IIFE
-- **Processamento diário**: 18.000 registros de presença, 600+ cálculos de rota
-- **Impacto**: 475.000 estudantes atendidos no Distrito Federal
+Os valores de escala são da rede pública do DF, não do volume processado pelos sistemas, que são protótipos.
+
+- **SGTE** — Transporte Escolar: 70.191 estudantes transportados (cerca de 78 mil linhas de código)
+- **SGAE** — Alimentação Escolar: 855 escolas (cerca de 273 mil linhas de código)
+- **Código**: cerca de 350 mil linhas não vazias; 386 módulos `.gs`, 34,7% no padrão IIFE
 
 ---
 
@@ -513,7 +510,7 @@ No contexto educacional, esse paradigma possui implicações profundas. O gestor
 
 ### O Paradoxo do Poder vs. Controle na Escola
 
-Estudos empíricos identificaram que, embora usuários reconheçam a capacidade superior dos workflows autônomos, relatam simultaneamente uma sensação de **perda de agência pessoal**. No ambiente escolar, esse paradoxo é amplificado: o gestor precisa confiar na otimização algorítmica de rotas para 9.000 alunos, mas também precisa sentir que as decisões finais — especialmente aquelas com consequências sociais diretas — permanecem sob seu discernimento ético e institucional.
+Estudos empíricos identificaram que, embora usuários reconheçam a capacidade superior dos workflows autônomos, relatam simultaneamente uma sensação de **perda de agência pessoal**. No ambiente escolar, esse paradoxo é amplificado: o gestor precisa confiar na otimização algorítmica de rotas escolares, mas também precisa sentir que as decisões finais — especialmente aquelas com consequências sociais diretas — permanecem sob seu discernimento ético e institucional.
 
 A solução não é menos tecnologia, mas **tecnologia melhor governada**: dashboards transparentes que mostrem *por que* uma rota foi escolhida, não apenas *qual* rota foi escolhida; alertas que sinalizem quando uma decisão algorítmica pode impactar populações vulneráveis; e mecanismos de override que permitam ao gestor exercer sua prerrogativa sem fricção.
 
@@ -521,10 +518,10 @@ A solução não é menos tecnologia, mas **tecnologia melhor governada**: dashb
 
 O **TRiSM** (Trust, Risk and Security Management), adaptado para oráculos epistêmicos, mitiga riscos críticos para a educação pública:
 
-- **Propagação de alucinações** em cadeias de agentes que processam dados de 475.000 estudantes — um dado errado de frequência pode impactar o cálculo de repasse do FUNDEB para uma escola inteira
+- **Propagação de alucinações** em cadeias de agentes que processam dados de estudantes da rede — um dado errado de frequência pode impactar o cálculo de repasse do FUNDEB para uma escola inteira
 - **Viés algorítmico** em decisões sobre rotas de transporte e alocação alimentar que impactam populações vulneráveis — a otimização de custos não pode comprometer a equidade no acesso à educação
 - **Perda de responsabilidade** em delegações multi-nível — a cadeia de decisão algorítmica deve ser rastreável até sua origem normativa, assegurando que nenhum agente tome decisões que um humano não possa auditar
-- **Proteção de dados sensíveis** — 475.000 estudantes cujas informações transitam entre agentes exigem minimização de dados e anonimização conforme a LGPD
+- **Proteção de dados sensíveis** — estudantes da rede cujas informações transitam entre agentes exigem minimização de dados e anonimização conforme a LGPD
 
 ---
 
@@ -561,7 +558,7 @@ A promessa da automação educacional não reside na automação indiscriminada,
 
 ## Programa de Estágio UnDF-SEDF
 
-O framework é validado empiricamente pela parceria estratégica entre a **Universidade do Distrito Federal (UnDF)** e a **SEDF**, que materializa a **Terceira Missão** universitária: contribuição ativa para o desenvolvimento social por meio de transferência tecnológica e engajamento público.
+O framework é estudado na parceria entre a **Universidade do Distrito Federal (UnDF)** e a **SEDF**, que materializa a **Terceira Missão** universitária: contribuição ativa para o desenvolvimento social por meio de transferência tecnológica e engajamento público.
 
 ### Modelo Institucional: Tríplice Hélice
 
@@ -621,9 +618,9 @@ Fase 4 — CONSOLIDAÇÃO (Semanas 21–24)
 - **Definição 3**: Alinhamento Ontológico — `M = {⟨e₁, e₂, r, c⟩}`
 - **Definição 4**: Oráculo Epistêmico — `O = ⟨D, Q, R, φ⟩`
 - **Definição 5**: Negociação Semântica — `N = ⟨m₁, m₂, ..., mₙ⟩`
-- **Teorema 1**: Aproximação Oracular (LLM → Oráculo ideal)
-- **Teorema 2**: Preservação Semântica (`|S(m) − S(T(m))| ≤ ε`)
-- **Teorema 3**: Completude do Mapeamento entre protocolos
+- **Propriedade Desejada 1**: Aproximação Oracular (LLM → Oráculo ideal)
+- **Propriedade Desejada 2**: Preservação Semântica (`|S(m) − S(T(m))| ≤ ε`)
+- **Propriedade Desejada 3**: Completude do Mapeamento entre protocolos
 - **Proposição**: Complexidade de Tradução — `O(n × log(|O|) + n × T_oracle)`
 
 ### Equação de Confiança
@@ -663,7 +660,7 @@ Onde: T = Confiança total | E_x = Explicabilidade | S_e = Segurança | P_v = Pr
 
 Distribuído sob a **Licença MIT**. Consulte o arquivo [`LICENSE`](./LICENSE) para detalhes.
 
-Este framework é parte do produto técnico-tecnológico da dissertação de Mestrado Profissional em Políticas Públicas e Gestão da Educação (UnB/UnDF), validado empiricamente na Coordenação Regional de Ensino do Plano Piloto (CRE-PP/SEDF).
+Este framework é parte do produto técnico-tecnológico da dissertação de Mestrado Profissional em Políticas Públicas e Gestão da Educação (UnB/UnDF), tendo como campo de estudo a Coordenação Regional de Ensino do Plano Piloto (CRE-PP/SEDF).
 
 ---
 

@@ -69,13 +69,13 @@ Requisitos para que um ato de fala seja bem-sucedido: Conteúdo Proposicional, P
 Agente de infraestrutura MCP (Config Oracle) com 23 referências no codebase, responsável por configurações contextuais.
 
 ### Context Keeper
-Agente teórico MCP responsável por manter o estado do contexto. Implementado como `SessionManager` em produção.
+Agente teórico MCP responsável por manter o estado do contexto. Implementado como `SessionManager` nos protótipos.
 
 ### CoT — Chain-of-Thought
 Técnica de raciocínio em cadeia utilizada por LRMs para garantir que respostas não sejam meramente probabilísticas, mas logicamente derivadas.
 
 ### CRE-PP — Coordenação Regional de Ensino do Plano Piloto
-Unidade da gestão educacional onde os sistemas multi-agentes (SGTE/SGAE) foram validados empiricamente.
+Unidade da gestão educacional onde os sistemas multi-agentes (SGTE/SGAE) são estudados, ainda como protótipos.
 
 ---
 
@@ -121,7 +121,7 @@ Fundo público cujas regras orçamentárias (e.g., regra de 70%) são verificada
 Novo papel do profissional na era da Autonomia Supervisionada: define objetivos, delega, monitora execuções e arbitra exceções.
 
 ### Glosa
-Rejeição de despesas em prestações de contas públicas (FUNDEB/PDDE) por inconsistência ou irregularidade. Reduzida em 97% pelo framework.
+Rejeição de despesas em prestações de contas públicas (FUNDEB/PDDE) por inconsistência ou irregularidade. O framework propõe reduzir o risco; o efeito não foi medido.
 
 ---
 
@@ -138,13 +138,13 @@ Modelo de supervisão humana contínua sobre sistemas de IA. Na parceria univers
 ## I
 
 ### IIFE — Immediately Invoked Function Expression
-Padrão JavaScript de execução imediata que encapsula estado privado e expõe interface pública. No framework, é a **unidade básica de agência MCP** — um isomorfismo funcional do isolamento contextual do protocolo.
+Padrão JavaScript de execução imediata que encapsula estado privado e expõe interface pública. No framework, é a **unidade básica de agência MCP** — uma analogia parcial do isolamento contextual do protocolo.
 
 ### Infodemia
 Proliferação excessiva de dados digitais que sobrecarrega a capacidade cognitiva humana (Zhang et al., 2024).
 
 ### Interoperabilidade Semântica
-Capacidade de sistemas heterogêneos trocarem informações preservando significado, intenção e contexto. Taxa alcançada: 93,6%. No contexto educacional, garante que "aluno" no sistema de transporte, "beneficiário" no sistema de alimentação e "matrícula" no sistema de frequência refiram-se à mesma entidade.
+Capacidade de sistemas heterogêneos trocarem informações preservando significado, intenção e contexto. Taxa relatada em laboratório: 93,6%. No contexto educacional, garante que "aluno" no sistema de transporte, "beneficiário" no sistema de alimentação e "matrícula" no sistema de frequência refiram-se à mesma entidade.
 
 ### Inteligência Institucional
 Capacidade de uma organização educacional de aprender, adaptar-se e decidir de forma integrada. Transcende a mera automação operacional, permitindo que gestores transformem dados brutos e fragmentados em conhecimento acionável para planejamento estratégico.
@@ -174,7 +174,7 @@ Linguagem de comunicação de 1ª geração para agentes, predecessora da FIPA-A
 ## L
 
 ### LGPD — Lei Geral de Proteção de Dados (Lei nº 13.709/2018)
-Legislação brasileira de proteção de dados pessoais, relevante para agentes que processam informações de 475.000 estudantes.
+Legislação brasileira de proteção de dados pessoais, relevante para agentes que processam informações de estudantes da rede.
 
 ### LLM — Large Language Model
 Modelo de linguagem de grande escala que opera como "System 1" (rápido, intuitivo). Exemplos: GPT-4o, Gemini Flash.
@@ -238,7 +238,7 @@ Programa federal de repasse financeiro direto às escolas, cujas prestações de
 Programa que exige que cardápios atendam 30% das necessidades nutricionais dos alunos — verificação feita pelo Agente Nutricional (LRM).
 
 ### Preservação Semântica
-Propriedade formal onde `|S(m) − S(T(m))| ≤ ε`. Taxa média alcançada: 93,6% (Tabela 25).
+Propriedade formal onde `|S(m) − S(T(m))| ≤ ε`. Média relatada em laboratório: 93,6% (Tabela 25).
 
 ### PropertiesManager
 Agente MCP que utiliza `PropertiesService` do Apps Script como repositório de configurações, equivalente a variáveis de ambiente.
@@ -251,7 +251,7 @@ Agente MCP que utiliza `PropertiesService` do Apps Script como repositório de c
 Referência para matrizes de competência no estágio de Ciência da Computação (UnDF-SEDF).
 
 ### SEDF — Secretaria de Estado de Educação do Distrito Federal
-Campo empírico de validação do framework. Gestora de 680 escolas e 475.000 estudantes no DF.
+Campo empírico de estudo do framework. Gestora da rede pública do DF (855 escolas, 448.103 estudantes).
 
 ### SemanticTranslator
 Classe de referência do algoritmo de tradução semântica em Python, com 5 etapas: extração → consulta oracular → transformação → validação NL → retorno com metadados.
@@ -260,10 +260,10 @@ Classe de referência do algoritmo de tradução semântica em Python, com 5 eta
 Implementação do Context Keeper (MCP) na SEDF. 12 referências no codebase. Preserva e propaga contexto do servidor público entre interações.
 
 ### SGAE — Sistema de Gestão da Alimentação Escolar
-Sistema multi-agente para gestão de cardápios e estoques em 680 escolas (~135.000 LOC).
+Sistema multi-agente para gestão de cardápios e estoques da rede (cerca de 273 mil linhas de código).
 
 ### SGTE — Sistema de Gestão do Transporte Escolar
-Sistema multi-agente para gestão de rotas e incidentes (~63.000 LOC, 9.000+ alunos, 300+ linhas).
+Sistema multi-agente para gestão de rotas e incidentes (cerca de 78 mil linhas de código).
 
 ### SheetRepository
 Abstração CRUD sobre `SpreadsheetApp` do Google Apps Script. Equivalente funcional a um ORM/DAO no ecossistema MCP.

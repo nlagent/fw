@@ -1,6 +1,6 @@
 # 📖 EXEGESE — Framework NL-Agent
 
-> Exegese geral dos fundamentos teóricos, arquiteturais e empíricos que sustentam o framework NL-Agent para interoperabilidade semântica em sistemas multi-agentes.
+> Exegese geral dos fundamentos teóricos, arquiteturais e de campo que sustentam o framework NL-Agent para interoperabilidade semântica em sistemas multi-agentes.
 
 ---
 
@@ -65,7 +65,7 @@ M = {⟨e₁, e₂, r, c⟩}
 
 Onde `e₁ ∈ O₁`, `e₂ ∈ O₂`, `r ∈ {≡, ⊑, ⊒, ⊥}` é a relação semântica e `c ∈ [0,1]` o grau de confiança.
 
-O framework resolve este problema via **consultas oraculares**: o oráculo semântico (LLM) analisa descrições em linguagem natural de cada conceito e produz o alinhamento automaticamente, com taxa de acerto de 89,3% em casos ambíguos. No contexto educacional, essa mediação é crítica: quando o agente de transporte informa que "o aluno João foi transportado", o agente de alimentação precisa compreender que *esse mesmo* João é o beneficiário do cardápio especial — uma tradução que exige tanto precisão técnica quanto consciência das consequências humanas de uma falha.
+O framework resolve este problema via **consultas oraculares**: o oráculo semântico (LLM) analisa descrições em linguagem natural de cada conceito e produz o alinhamento automaticamente, com acerto relatado, em laboratório, de 89,3% em casos ambíguos. No contexto educacional, essa mediação é crítica: quando o agente de transporte informa que "o aluno João foi transportado", o agente de alimentação precisa compreender que *esse mesmo* João é o beneficiário do cardápio especial — uma tradução que exige tanto precisão técnica quanto consciência das consequências humanas de uma falha.
 
 ---
 
@@ -114,7 +114,7 @@ O **Model Context Protocol** não é apenas uma especificação de transporte JS
 
 ### 5.1 O Padrão IIFE como Microcosmo Fractal da Agência
 
-A análise de 215.000 linhas de código da SEDF revelou que o padrão IIFE (Immediately Invoked Function Expression) do JavaScript é um **isomorfismo funcional** do MCP:
+A análise de cerca de 350 mil linhas de código da SEDF indicou que o padrão IIFE (Immediately Invoked Function Expression) do JavaScript é uma **analogia parcial** do MCP:
 
 ```javascript
 const ModuloTransporte = (function() {
@@ -261,27 +261,26 @@ T = λ₁·E_x + λ₂·S_e + λ₃·P_v + λ₄·I_v
 
 ---
 
-## 11. Validação Empírica na SEDF
+## 11. Campo de Estudo na SEDF
 
-### 11.1 Escala Operacional
+### 11.1 Escala da Rede
 
-| Categoria                  | Métrica                | Valor    |
-|----------------------------|------------------------|----------|
-| Volume de Dados            | Alunos cadastrados     | 9.000+   |
-|                            | Linhas de transporte   | 300+     |
-|                            | Escolas atendidas      | 680+     |
-|                            | Viagens diárias        | ~1.200   |
-| Processamento Assíncrono   | Registros presença/dia | ~18.000  |
-|                            | Cálculos de rota/dia   | ~600     |
-|                            | Relatórios gerados/dia | ~50      |
-| Latência                   | Jobs críticos          | < 5s     |
-|                            | Jobs normais           | < 30s    |
-|                            | Relatórios complexos   | 2–5 min  |
+Os valores de escala são da rede pública do DF, não do volume processado pelos sistemas, que são protótipos.
+
+| Métrica | Valor |
+|---|---|
+| Estudantes na rede (Censo Escolar 2025) | 448.103 |
+| Escolas | 855 |
+| Estudantes transportados | 70.191 |
+| Linhas de transporte (a confirmar) | mais de 300 |
+| Refeições por dia (a confirmar) | 383.900 |
 
 ### 11.2 Quatro Pilares do Impacto Institucional
 
-1. **Fortalecimento das Capacidades Institucionais** — Dados processados em silos seguros via IIFE, mas integrados semanticamente; risco de glosas FUNDEB reduzido em 97%. Unidades escolares ganham autonomia na geração de relatórios, reduzindo dependência da Coordenação Regional e fortalecendo a gestão democrática
-2. **Interoperabilidade como Governança** — Agentes A2A com ciclos assíncronos substituem monolitos centralizadores; resposta a auditorias de dias para horas. A fragmentação entre transporte, alimentação e frequência dá lugar a um ecossistema integrado onde o "aluno" é uma entidade unificada semanticamente
+> Impactos esperados, ainda não medidos.
+
+1. **Fortalecimento das Capacidades Institucionais** — Dados processados em silos seguros via IIFE, mas integrados semanticamente; espera-se reduzir o risco de glosas do FUNDEB. Unidades escolares poderiam ganhar autonomia na geração de relatórios, reduzindo dependência da Coordenação Regional e fortalecendo a gestão democrática
+2. **Interoperabilidade como Governança** — Agentes A2A com ciclos assíncronos substituem monolitos centralizadores; com a meta de agilizar a resposta a auditorias. A fragmentação entre transporte, alimentação e frequência dá lugar a um ecossistema integrado onde o "aluno" é uma entidade unificada semanticamente
 3. **Automação de Pesquisa Operacional** — Ciclo completo (coleta via agentes especializados → validação oracular → análise de padrões → síntese em dashboards) populando informações estratégicas em tempo real, transformando dados brutos e fragmentados em conhecimento acionável para gestores
 4. **Equidade e Inclusão** — A auditabilidade algorítmica garante que otimizações de rotas, alocações alimentares e distribuição de recursos não desfavoreçam sistematicamente populações vulneráveis; cada decisão é rastreável e pode ser reconstituída para análise de impacto social
 
@@ -293,11 +292,11 @@ T = λ₁·E_x + λ₂·S_e + λ₃·P_v + λ₄·I_v
 |-------------------|----------------------------------------------------------------------------------|---------------------|
 | Transparência     | Notificação explícita (`⊥`) quando tradução introduz incerteza                  | Gestores sabem *quando* e *por que* uma decisão algorítmica é incerta, podendo intervir |
 | Responsabilidade  | Autonomia Supervisionada como modelo de atribuição                               | Cadeia de decisão sempre rastreável de volta a um responsável humano, protegendo gestores juridicamente |
-| Privacidade       | Isolamento MCP + minimização de dados conforme LGPD (475 mil estudantes)         | Dados de menores de idade transitam entre agentes em silos seguros, com acesso controlado |
+| Privacidade       | Isolamento MCP + minimização de dados conforme LGPD (estudantes da rede)         | Dados de menores de idade transitam entre agentes em silos seguros, com acesso controlado |
 | Viés              | Mitigação via TRiSM, especialmente em rotas e alocação alimentar                | Populações vulneráveis protegidas de exclusão algorítmica sistemática |
 | Equidade          | Auditoria de impacto social integrada ao EventStore imutável                      | Decisões sobre transporte e alimentação são verificáveis quanto à distribuição equitativa |
 
-No contexto educacional, a ética não é um apêndice — é um **requisito de design**. A proteção de dados de 475 mil estudantes que transitam entre agentes de diferentes domínios exige que o isolamento contextual via IIFEs inclua mecanismos de **minimização de dados** e **anonimização**. Viéses na otimização de rotas de transporte escolar ou na alocação de recursos alimentares podem ter consequências reais sobre a **equidade no acesso à educação pública**: uma otimização que priorize custos pode sistematicamente desfavorecer alunos de zonas rurais ou comunidades de difícil acesso.
+No contexto educacional, a ética não é um apêndice — é um **requisito de design**. A proteção de dados de estudantes da rede que transitam entre agentes de diferentes domínios exige que o isolamento contextual via IIFEs inclua mecanismos de **minimização de dados** e **anonimização**. Viéses na otimização de rotas de transporte escolar ou na alocação de recursos alimentares podem ter consequências reais sobre a **equidade no acesso à educação pública**: uma otimização que priorize custos pode sistematicamente desfavorecer alunos de zonas rurais ou comunidades de difícil acesso.
 
 A cadeia de responsabilidade em sistemas multi-agente complexos — onde um agente orquestrador delega tarefas a agentes especializados que, por sua vez, utilizam oráculos LLM para tradução semântica — torna-se especialmente relevante quando decisões algorítmicas impactam **populações tuteladas** (menores de idade). O framework de Autonomia Supervisionada proposto oferece uma abordagem pragmática, mantendo o humano como árbitro final em decisões com consequências sociais.
 
@@ -314,7 +313,7 @@ A cadeia de responsabilidade em sistemas multi-agente complexos — onde um agen
 ### 13.2 Diretrizes Práticas
 
 - **Adoção progressiva de protocolos** — Começar pelo MCP para isolamento contextual via IIFE, evoluir para A2A na coordenação entre domínios
-- **Investimento em infraestrutura semântica** — Ontologias bem definidas facilitam a integração; na SEDF, modelagem de Transporte, Alimentação e Frequência reduziu erros para < 0,3%
+- **Investimento em infraestrutura semântica** — Ontologias bem definidas facilitam a integração; na SEDF, modelagem de Transporte, Alimentação e Frequência é o caminho proposto, ainda sem medição de erros
 - **LLMs como oráculos sob governança rigorosa** — Usar framework TRiSM para mitigar alucinações e assegurar supervisão humana em decisões críticas
 - **IIFE como unidade de encapsulamento agêntico** — Isolamento contextual, interface pública controlada e substituibilidade sem impacto sistêmico
 
@@ -331,13 +330,13 @@ A cadeia de responsabilidade em sistemas multi-agente complexos — onde um agen
 
 ## 15. Parceria UnDF-SEDF: Validação no Ecossistema de Inovação Educacional
 
-A **Universidade do Distrito Federal (UnDF)** atua como parceira estratégica na validação empírica, configurando-se como **Universidade Empreendedora** fundamentada na tríplice missão: ensino, pesquisa e Terceira Missão (transferência tecnológica e engajamento social). A parceria transcende a tradicional oferta de mão de obra de estágio, representando um **protocolo de governança** onde a inteligência humana supervisiona e refina a inteligência artificial.
+A **Universidade do Distrito Federal (UnDF)** atua como parceira estratégica na pesquisa, configurando-se como **Universidade Empreendedora** fundamentada na tríplice missão: ensino, pesquisa e Terceira Missão (transferência tecnológica e engajamento social). A parceria transcende a tradicional oferta de mão de obra de estágio, representando um **protocolo de governança** onde a inteligência humana supervisiona e refina a inteligência artificial.
 
 ### Modelo de Estagiário como Human-in-the-Loop
 
 Na arquitetura proposta, o discente da UnDF ocupa o papel funcional de **"Human-in-the-Loop de Segunda Ordem"**:
 
-- Enquanto agentes MCP/A2A processam a sintaxe e pragmática das operações em escala (18.000 registros/dia)
+- Enquanto agentes MCP/A2A processam a sintaxe e pragmática das operações em escala
 - O estagiário realiza **auditoria ontológica** — verifica que "aluno" no SGTE e "beneficiário" no SGAE referem-se à mesma entidade
 - Conduz a **evolução dos oráculos epistêmicos** — ajusta prompts, refina heurísticas de roteamento LLM/LRM, valida novas correspondências ontológicas
 - Fecha o ciclo de retroalimentação necessário para evitar degradação semântica do sistema em larga escala
@@ -346,7 +345,7 @@ Esse modelo forma profissionais que transcendem o perfil de desenvolvedor, emerg
 
 ### Alinhamento com a Aprendizagem Baseada em Problemas (ABP)
 
-A escolha pedagógica da ABP não é acidental: ao enfrentar problemas reais de orquestração multi-agente em sistemas que atendem 475.000 estudantes, o estagiário desenvolve competências que a instrução convencional não oferece — pensamento sistêmico, governança algorítmica, literacia de dados e a capacidade de questionar criticamente decisões automatizadas que afetam populações vulneráveis.
+A escolha pedagógica da ABP não é acidental: ao enfrentar problemas reais de orquestração multi-agente em sistemas que atendem estudantes da rede, o estagiário desenvolve competências que a instrução convencional não oferece — pensamento sistêmico, governança algorítmica, literacia de dados e a capacidade de questionar criticamente decisões automatizadas que afetam populações vulneráveis.
 
 ### Tríplice Hélice em Território
 
@@ -366,9 +365,9 @@ O framework NL-Agent não é meramente um produto de software — é uma **tese 
 2. Os **protocolos (MCP, A2A, ANP, ACP)** são manifestações complementares de um paradigma de interoperabilidade — eliminando os silos de inteligência que fragmentam a gestão escolar
 3. Os **oráculos epistêmicos** (LLMs/LRMs) são mediadores semânticos que superam limitações formais — com a dualidade cognitiva refletindo a necessidade real de velocidade na interface e rigor no orçamento
 4. A **Autonomia Supervisionada** equilibra poder computacional e agência humana — elevando o gestor a orquestrador, não subordinando-o à máquina
-5. A **validação empírica** na SEDF (215.000 LOC, 12.500 interações, 93,6% preservação) comprova a viabilidade prática em escala real
+5. O **experimento de laboratório** (12.500 mensagens, 93,6% de preservação relatada) indica viabilidade nas condições testadas; não valida o uso em produção na SEDF
 6. A **parceria UnDF-SEDF** materializa a Terceira Missão universitária via Human-in-the-Loop de Segunda Ordem, formando uma nova geração de gestores-orquestradores
-7. A **equidade educacional** é um princípio de design: auditabilidade, rastreabilidade e mitigação de viés são integradas ao nível protocolar, protegendo 475.000 estudantes
+7. A **equidade educacional** é um princípio de design: auditabilidade, rastreabilidade e mitigação de viés são integradas ao nível protocolar, protegendo estudantes da rede
 8. A **democratização tecnológica** — via infraestrutura acessível (Sheets-as-Database, Apps Script) — garante que a sofisticação arquitetural não exija sofisticação financeira, tornando a solução replicável em qualquer rede de ensino
 
 > *"A convergência dos protocolos MCP, A2A e ACP não é meramente técnica — representa uma transformação paradigmática na forma como concebemos a comunicação entre entidades artificiais. Assim como a linguagem natural evoluiu para permitir a cooperação humana complexa, estes protocolos estabelecem as fundações para uma nova era de colaboração entre agentes artificiais, onde a compreensão mútua transcende diferenças sintáticas e ontológicas."*
