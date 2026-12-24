@@ -1,5 +1,4 @@
-"""
-semantic_translator.py — Algoritmo de Tradução Semântica (NL-Agent Framework)
+"""semantic_translator.py — Algoritmo de Tradução Semântica (NL-Agent Framework).
 
 Implementação de referência do Algoritmo 5.1 descrito na seção 5.2 da dissertação.
 Traduz pedidos entre MCP, A2A e ACP.
@@ -188,9 +187,7 @@ def _extract_mcp(message: dict[str, Any], out: SemanticStructure) -> None:
         out.operation = "tool_call"
         name_key = "name"
         _keep_unknown(out, params, {"name", "arguments", "_meta"}, "params.")
-        out.arguments = dict(
-            _as_dict(out, params.get("arguments"), "params.arguments")
-        )
+        out.arguments = dict(_as_dict(out, params.get("arguments"), "params.arguments"))
     elif method == "resources/read":
         out.operation = "resource_read"
         name_key = "uri"
@@ -244,27 +241,23 @@ def _extract_a2a(message: dict[str, Any], out: SemanticStructure) -> None:
         out.unmapped["parts"] = parts
         parts = []
     for index, part in enumerate(parts):
-        data = part.get("data") if isinstance(part, dict) else None
-        is_call = (
-            not out.operation
-            and isinstance(data, dict)
-            and isinstance(data.get("skill"), str)
-            and bool(data["skill"])
-        )
-        if not is_call:
+        part_data = part if isinstance(part, dict) else {}
+        data = part_data.get("data")
+        if not isinstance(data, dict):
+            data = {}
+        skill = data.get("skill")
+        if out.operation or not isinstance(skill, str) or not skill:
             out.unmapped[f"parts[{index}]"] = part
             continue
         out.operation = "tool_call"
-        out.name = data["skill"]
+        out.name = skill
         path = f"parts[{index}].data"
-        out.arguments = dict(
-            _as_dict(out, data.get("arguments"), f"{path}.arguments")
-        )
+        out.arguments = dict(_as_dict(out, data.get("arguments"), f"{path}.arguments"))
         _keep_unknown(out, data, {"skill", "arguments"}, f"{path}.")
         known = {"data", "type", "kind"}
-        if part.get("mediaType") == "application/json":
+        if part_data.get("mediaType") == "application/json":
             known.add("mediaType")
-        _keep_unknown(out, part, known, f"parts[{index}].")
+        _keep_unknown(out, part_data, known, f"parts[{index}].")
 
     if not out.operation and not out.blocker:
         out.blocker = "nenhuma parte nomeia a skill pedida (data.skill)"
@@ -281,9 +274,7 @@ def _extract_acp(message: dict[str, Any], out: SemanticStructure) -> None:
 
     payload = _as_dict(out, message.get("payload"), "payload")
     _keep_unknown(out, payload, {"intent", "parameters", "context"}, "payload.")
-    parameters = dict(
-        _as_dict(out, payload.get("parameters"), "payload.parameters")
-    )
+    parameters = dict(_as_dict(out, payload.get("parameters"), "payload.parameters"))
     out.context = dict(_as_dict(out, payload.get("context"), "payload.context"))
 
     intent = payload.get("intent")
@@ -317,8 +308,7 @@ _EXTRACTORS = {
 
 
 class SemanticTranslator:
-    """
-    Tradutor semântico central do framework NL-Agent.
+    """Tradutor semântico central do framework NL-Agent.
 
     Implementa o Algoritmo 5.1 (Tradução Semântica) com 5 etapas:
     1. EXTRAIR — Análise semântica da mensagem de origem
@@ -360,8 +350,7 @@ class SemanticTranslator:
         source_protocol: Protocol,
         target_protocol: Protocol,
     ) -> TranslationResult:
-        """
-        Traduz um pedido entre protocolos, sem alterar a mensagem de origem.
+        """Traduz um pedido entre protocolos, sem alterar a mensagem de origem.
 
         Args:
             message: Mensagem no formato do protocolo de origem
@@ -449,8 +438,7 @@ class SemanticTranslator:
         target_protocol: Protocol,
         log: list[str],
     ) -> tuple[list[SemanticLoss], float]:
-        """
-        Etapa 2: pede ao oráculo destino para os campos sem correspondência.
+        """Etapa 2: pede ao oráculo destino para os campos sem correspondência.
 
         Uma proposta só é aplicada se for de equivalência, tiver confiança
         suficiente e apontar para uma chave livre de ``arguments`` ou

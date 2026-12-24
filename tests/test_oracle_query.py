@@ -73,8 +73,7 @@ class ParsingTest(unittest.TestCase):
     def test_fenced_json_and_think_block(self):
         """JSON cercado de marcação ou raciocínio é lido."""
         raw = (
-            '<think>{"answer": "x"}</think>'
-            '```json\n{"answer":"a","confidence":0.9}```'
+            '<think>{"answer": "x"}</think>```json\n{"answer":"a","confidence":0.9}```'
         )
         response = ask(raw)
         self.assertEqual((response.answer, response.confidence), ("a", 0.9))

@@ -133,8 +133,9 @@ class BottomTest(unittest.TestCase):
         """Entradas sem pedido traduzível resultam em ⊥, sem exceção."""
         self.assert_bottom({}, Protocol.A2A, Protocol.MCP)
         self.assert_bottom({"method": "ping"}, Protocol.MCP, Protocol.ACP)
-        self.assert_bottom({"method": "tools/call", "params": 3}, Protocol.MCP,
-                           Protocol.ACP)
+        self.assert_bottom(
+            {"method": "tools/call", "params": 3}, Protocol.MCP, Protocol.ACP
+        )
         read = {"method": "resources/read", "params": {"uri": "x://y"}}
         self.assert_bottom(read, Protocol.MCP, Protocol.A2A)
 
@@ -149,8 +150,9 @@ class FakeOracle:
         """Propõe o mesmo destino para todos os campos."""
         self.calls.append(concepts)
         return [
-            OntologyAlignment(c, self.target, SemanticRelation.EQUIVALENT,
-                              self.confidence)
+            OntologyAlignment(
+                c, self.target, SemanticRelation.EQUIVALENT, self.confidence
+            )
             for c in concepts
         ]
 

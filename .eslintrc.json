@@ -34,11 +34,29 @@
     "overrides": [
         {
             "files": [
+                "src/**/*.ts"
+            ],
+            "parser": "@typescript-eslint/parser",
+            "plugins": [
+                "@typescript-eslint"
+            ],
+            "extends": [
+                "plugin:@typescript-eslint/recommended"
+            ],
+            "rules": {
+                "no-unused-vars": "off"
+            }
+        },
+        {
+            "files": [
                 "src/apps_script/**/*.js"
             ],
             "env": {
                 "browser": false,
                 "node": false
+            },
+            "parserOptions": {
+                "sourceType": "script"
             },
             "globals": {
                 "Logger": "readonly",

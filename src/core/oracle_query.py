@@ -1,5 +1,4 @@
-"""
-oracle_query.py — Padrões de Consulta Oracular (NL-Agent Framework)
+"""oracle_query.py — Padrões de Consulta Oracular (NL-Agent Framework).
 
 Implementa padrões de invocação que maximizam a precisão das consultas
 a oráculos epistêmicos (LLMs/LRMs), conforme seção 4.3.2 da dissertação.
@@ -28,23 +27,25 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Tipos
 # ---------------------------------------------------------------------------
 
+
 class OracleType(Enum):
     """Tipos de oráculo conforme taxonomia (seção 4.1.2)."""
-    FIRST_ORDER = "first_order"    # Consultas factuais diretas
+
+    FIRST_ORDER = "first_order"  # Consultas factuais diretas
     SECOND_ORDER = "second_order"  # Sobre conhecimento de outros agentes
     HIGHER_ORDER = "higher_order"  # Meta-epistêmico
 
 
 class OracleRole(Enum):
     """Papel funcional do oráculo na mediação (seção 4.2.1)."""
-    SEMANTIC = "semantic"          # Preservação de significado
-    ONTOLOGICAL = "ontological"    # Tradução de conceitos
-    PRAGMATIC = "pragmatic"        # Adaptação contextual
+
+    SEMANTIC = "semantic"  # Preservação de significado
+    ONTOLOGICAL = "ontological"  # Tradução de conceitos
+    PRAGMATIC = "pragmatic"  # Adaptação contextual
 
 
 class OracleUnavailableError(RuntimeError):
@@ -52,20 +53,22 @@ class OracleUnavailableError(RuntimeError):
 
 
 class ModelTier(Enum):
-    """
-    Classificação do modelo conforme a dualidade LLM/LRM.
+    """Classificação do modelo conforme a dualidade LLM/LRM.
+
     System 1 = rápido, intuitivo (LLM)
     System 2 = lento, deliberativo (LRM)
     """
-    SYSTEM_1_LLM = "llm"   # GPT-4o, Gemini Flash — tradução, resumo
-    SYSTEM_2_LRM = "lrm"   # o1, R1, Gemini Pro — compliance, cálculos
+
+    SYSTEM_1_LLM = "llm"  # GPT-4o, Gemini Flash — tradução, resumo
+    SYSTEM_2_LRM = "lrm"  # o1, R1, Gemini Pro — compliance, cálculos
 
 
 @dataclass
 class OracleResponse:
     """Resposta estruturada de um oráculo epistêmico."""
+
     answer: str
-    confidence: float                       # 0.0 a 1.0
+    confidence: float  # 0.0 a 1.0
     sources: list[str] = field(default_factory=list)
     caveats: list[str] = field(default_factory=list)
     oracle_type: OracleType = OracleType.FIRST_ORDER
@@ -88,6 +91,7 @@ class OracleResponse:
 @dataclass
 class SemanticAlignmentQuery:
     """Consulta de alinhamento semântico entre protocolos."""
+
     source_protocol: str
     source_concept: str
     source_definition: str
@@ -99,7 +103,8 @@ class SemanticAlignmentQuery:
 @dataclass
 class AlignmentResponse:
     """Resposta de alinhamento semântico."""
-    relation: str        # ≡, ⊑, ⊒, ⊥
+
+    relation: str  # ≡, ⊑, ⊒, ⊥
     confidence: float
     mapping: dict[str, str] = field(default_factory=dict)
     semantic_gaps: list[dict[str, str]] = field(default_factory=list)
@@ -169,9 +174,9 @@ def _text_list(value: Any) -> list[str]:
 # Motor de Consulta Oracular
 # ---------------------------------------------------------------------------
 
+
 class OracleQuery:
-    """
-    Consulta oracular com contexto e restrições.
+    """Consulta oracular com contexto e restrições.
 
     Implementa o padrão de Consulta Estruturada com Contexto (seção 4.3.2).
     Roteia automaticamente para o tipo de oráculo adequado conforme a
@@ -210,8 +215,7 @@ class OracleQuery:
         constraints: list[str] | None = None,
         oracle_type: OracleType = OracleType.FIRST_ORDER,
     ) -> OracleResponse:
-        """
-        Consulta oracular com contexto e restrições.
+        """Consulta oracular com contexto e restrições.
 
         Args:
             question: Pergunta em linguagem natural
@@ -246,8 +250,7 @@ class OracleQuery:
     # -----------------------------------------------------------------------
 
     def query_alignment(self, query: SemanticAlignmentQuery) -> AlignmentResponse:
-        """
-        Consulta oracular para alinhamento semântico entre protocolos.
+        """Consulta oracular para alinhamento semântico entre protocolos.
 
         Implementa o Protocolo de Consulta Oracular (seção 4.2.2).
         """
@@ -267,22 +270,13 @@ class OracleQuery:
     # Métodos Internos
     # -----------------------------------------------------------------------
 
-    def _classify_task(
-        self, question: str, constraints: list[str]
-    ) -> ModelTier:
-        """
-        Heurística de Roteamento LLM/LRM (seção 7.1.3).
+    def _classify_task(self, question: str, constraints: list[str]) -> ModelTier:
+        """Heurística de Roteamento LLM/LRM (seção 7.1.3).
 
         Classifica a tarefa para direcionar ao tipo de oráculo adequado:
         - LLM: tradução, resumo, formatação
         - LRM: cálculos, compliance, otimização
         """
-        lrm_keywords = [
-            "calcul", "orçament", "fundeb", "pdde", "compliance",
-            "otimiz", "rota", "nutricional", "pnae", "lei", "legal",
-            "audit", "verific", "consistên",
-        ]
-
         text = " ".join([question, *constraints]).lower()
         if _LRM_PATTERN.search(text):
             return ModelTier.SYSTEM_2_LRM
@@ -290,8 +284,7 @@ class OracleQuery:
         return ModelTier.SYSTEM_1_LLM
 
     def _select_endpoint(self, wanted: ModelTier) -> tuple[Any, ModelTier]:
-        """
-        Escolhe o endpoint e informa o nível de quem vai de fato responder.
+        """Escolhe o endpoint e informa o nível de quem vai de fato responder.
 
         Sem o nível pedido, usa o outro. Sem nenhum, só prossegue no modo de
         simulação (endpoint ``None``).
@@ -313,7 +306,9 @@ class OracleQuery:
         self, question: str, context: str, constraints: list[str]
     ) -> str:
         """Constrói prompt estruturado para consulta oracular."""
-        constraints_text = "\n".join(f"  - {c}" for c in constraints) if constraints else "  (nenhuma)"
+        constraints_text = (
+            "\n".join(f"  - {c}" for c in constraints) if constraints else "  (nenhuma)"
+        )
 
         return f"""Contexto:
 {context}
@@ -348,7 +343,7 @@ Destino:
   Protocolo: {query.target_protocol}
   Conceito: {query.target_concept}
 
-Restrições: {', '.join(query.constraints) if query.constraints else 'nenhuma'}
+Restrições: {", ".join(query.constraints) if query.constraints else "nenhuma"}
 
 Determine:
 1. Relação semântica (≡ equivalente, ⊑ subsume, ⊒ superclasse, ⊥ disjunto)
@@ -363,23 +358,27 @@ Responda em JSON."""
 
     def _simulate_response(self, question: str) -> str:
         """Resposta fictícia, com confiança zero."""
-        return json.dumps({
-            "answer": f"[Resposta simulada para: {question[:80]}...]",
-            "confidence": 0.0,
-            "sources": [],
-            "caveats": ["Oráculo não conectado — resposta simulada"],
-        })
+        return json.dumps(
+            {
+                "answer": f"[Resposta simulada para: {question[:80]}...]",
+                "confidence": 0.0,
+                "sources": [],
+                "caveats": ["Oráculo não conectado — resposta simulada"],
+            }
+        )
 
     def _simulate_alignment(self) -> str:
         """Alinhamento fictício: não afirma correspondência nenhuma."""
-        return json.dumps({
-            "relation": "⊥",
-            "confidence": 0.0,
-            "mapping": {},
-            "semantic_gaps": [
-                {"gap": "oráculo não conectado", "resolution": "nenhuma"}
-            ],
-        })
+        return json.dumps(
+            {
+                "relation": "⊥",
+                "confidence": 0.0,
+                "mapping": {},
+                "semantic_gaps": [
+                    {"gap": "oráculo não conectado", "resolution": "nenhuma"}
+                ],
+            }
+        )
 
     def _parse_response(
         self, raw: str, oracle_type: OracleType, model_tier: ModelTier
@@ -452,7 +451,7 @@ if __name__ == "__main__":
     # Consulta de compliance (→ LRM)
     r2 = oracle.query_with_context(
         question="Esta despesa viola a regra de 70% do FUNDEB?",
-        context="Despesa de R$ 150.000 em material didático. Orçamento total: R$ 200.000.",
+        context="Despesa de R$ 150.000 em material didático. Total: R$ 200.000.",
         constraints=["Verificar conformidade com Lei do FUNDEB"],
         oracle_type=OracleType.FIRST_ORDER,
     )
@@ -460,14 +459,17 @@ if __name__ == "__main__":
     print(f"  Resposta: {r2.answer[:80]}...")
 
     # Alinhamento semântico
-    align = oracle.query_alignment(SemanticAlignmentQuery(
-        source_protocol="MCP",
-        source_concept="tool",
-        source_definition="An executable capability exposed by a server",
-        target_protocol="A2A",
-        target_concept="skill",
-        constraints=["preserve_semantics", "maintain_composability"],
-    ))
-    print(f"\n  [Alinhamento] Relação: {align.relation} | Confiança: {align.confidence:.0%}")
+    align = oracle.query_alignment(
+        SemanticAlignmentQuery(
+            source_protocol="MCP",
+            source_concept="tool",
+            source_definition="An executable capability exposed by a server",
+            target_protocol="A2A",
+            target_concept="skill",
+            constraints=["preserve_semantics", "maintain_composability"],
+        )
+    )
+    print(f"\n  [Alinhamento] Relação: {align.relation}")
+    print(f"  Confiança: {align.confidence:.0%}")
     print(f"  Mapeamento: {align.mapping}")
     print()

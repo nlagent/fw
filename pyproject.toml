@@ -51,6 +51,16 @@ Repository = "https://github.com/nlagent/fw"
 Documentation = "https://github.com/nlagent/fw#readme"
 Issues = "https://github.com/nlagent/fw/issues"
 
+# ─── Empacotamento ───────────────────────────────────────────────────────
+# O código importa "src.core", então o pacote instalado mantém o nome "src".
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"src.core" = ["py.typed"]
+
 # ─── Ruff (Lint + Format) ───────────────────────────────────────────────
 
 [tool.ruff]

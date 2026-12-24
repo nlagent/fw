@@ -27,7 +27,6 @@ robustness_report.json
 node_modules/
 dist/
 .eslintcache
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 *.tsbuildinfo

@@ -191,28 +191,6 @@ function toMCPTool(cap: UnifiedCapability): MCPTool {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Exemplo de Uso
-// ---------------------------------------------------------------------------
-
-const exampleTool: MCPTool = {
-  name: "semantic_search",
-  description: "Busca semântica em documentos do domínio educacional",
-  inputSchema: {
-    type: "object",
-    properties: {
-      query: { type: "string", description: "Termo de busca" },
-      limit: { type: "string", description: "Máximo de resultados" },
-    },
-    required: ["query"],
-  },
-};
-
-// MCP → Unified → A2A
-const unified = fromMCPTool(exampleTool);
-const skill = toA2ASkill(unified);
-const action = toACPAction(unified);
-
 export type {
   UnifiedCapability,
   MCPTool,
