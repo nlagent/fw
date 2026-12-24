@@ -22,9 +22,45 @@ const SheetRepository = (function () {
         var key = spreadsheetId + ":" + sheetName;
         if (!_cache[key]) {
             var ss = SpreadsheetApp.openById(spreadsheetId);
-            _cache[key] = ss.getSheetByName(sheetName);
+            var sheet = ss.getSheetByName(sheetName);
+            if (!sheet) return null;
+            _cache[key] = sheet;
         }
         return _cache[key];
+    }
+
+    /**
+     * Obtém a aba para escrita; falha com mensagem clara se não houver
+     * aba ou cabeçalho.
+     */
+    function _getSheetForWrite(spreadsheetId, sheetName) {
+        var sheet = _getSheet(spreadsheetId, sheetName);
+        if (!sheet) throw new Error("Aba inexistente: " + sheetName);
+        if (sheet.getLastColumn() < 1) throw new Error("Aba sem cabeçalho: " + sheetName);
+        return sheet;
+    }
+
+    /**
+     * Impede alterar o cabeçalho (linha 1) ou usar número de linha inválido.
+     */
+    function _checkDataRow(rowNumber) {
+        if (typeof rowNumber !== "number" || rowNumber % 1 !== 0 || rowNumber < 2) {
+            throw new Error("Linha de dados inválida: " + rowNumber);
+        }
+    }
+
+    /**
+     * Prepara um valor para a célula. Mantém 0 e false; texto iniciado por
+     * "=" ou "+" é gravado como texto, não como fórmula.
+     */
+    function _toCell(value) {
+        if (value === undefined || value === null) return "";
+        if (typeof value === "string" && /^[=+]/.test(value)) return "'" + value;
+        return value;
+    }
+
+    function _isBlankRow(row) {
+        return row.every(function (cell) { return cell === ""; });
     }
 
     /**
@@ -59,7 +95,9 @@ const SheetRepository = (function () {
             if (!sheet || sheet.getLastRow() <= 1) return [];
             var headers = _getHeaders(sheet);
             var data = sheet.getRange(2, 1, sheet.getLastRow() - 1, headers.length).getValues();
-            return data.map(function (row) { return _rowToObject(headers, row); });
+            return data
+                .filter(function (row) { return !_isBlankRow(row); })
+                .map(function (row) { return _rowToObject(headers, row); });
         },
 
         /**
@@ -87,9 +125,9 @@ const SheetRepository = (function () {
          * @returns {number} Número da linha inserida
          */
         insert: function (spreadsheetId, sheetName, registro) {
-            var sheet = _getSheet(spreadsheetId, sheetName);
+            var sheet = _getSheetForWrite(spreadsheetId, sheetName);
             var headers = _getHeaders(sheet);
-            var row = headers.map(function (h) { return registro[h] || ""; });
+            var row = headers.map(function (h) { return _toCell(registro[h]); });
             sheet.appendRow(row);
             return sheet.getLastRow();
         },
@@ -102,12 +140,13 @@ const SheetRepository = (function () {
          * @param {Object} dados
          */
         update: function (spreadsheetId, sheetName, rowNumber, dados) {
-            var sheet = _getSheet(spreadsheetId, sheetName);
+            _checkDataRow(rowNumber);
+            var sheet = _getSheetForWrite(spreadsheetId, sheetName);
             var headers = _getHeaders(sheet);
             for (var key in dados) {
                 var colIndex = headers.indexOf(key);
                 if (colIndex >= 0) {
-                    sheet.getRange(rowNumber, colIndex + 1).setValue(dados[key]);
+                    sheet.getRange(rowNumber, colIndex + 1).setValue(_toCell(dados[key]));
                 }
             }
         },
@@ -119,7 +158,8 @@ const SheetRepository = (function () {
          * @param {number} rowNumber
          */
         remove: function (spreadsheetId, sheetName, rowNumber) {
-            var sheet = _getSheet(spreadsheetId, sheetName);
+            _checkDataRow(rowNumber);
+            var sheet = _getSheetForWrite(spreadsheetId, sheetName);
             sheet.getRange(rowNumber, 1, 1, sheet.getLastColumn()).clearContent();
         },
 
@@ -130,8 +170,8 @@ const SheetRepository = (function () {
          * @returns {number}
          */
         count: function (spreadsheetId, sheetName) {
-            var sheet = _getSheet(spreadsheetId, sheetName);
-            return sheet ? Math.max(0, sheet.getLastRow() - 1) : 0;
+            // Linhas apagadas por remove() ficam em branco e não contam.
+            return this.findAll(spreadsheetId, sheetName).length;
         },
 
         /**

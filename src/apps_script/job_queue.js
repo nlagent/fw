@@ -18,8 +18,15 @@ const JobQueue = (function () {
         return "job-" + Utilities.getUuid();
     }
 
+    // "critica" vale 0, por isso não usar "||" para o valor padrão.
+    function _peso(prioridade) {
+        return Object.prototype.hasOwnProperty.call(_prioridades, prioridade)
+            ? _prioridades[prioridade]
+            : _prioridades.normal;
+    }
+
     function _compararPrioridade(a, b) {
-        return (_prioridades[a.prioridade] || 2) - (_prioridades[b.prioridade] || 2);
+        return _peso(a.prioridade) - _peso(b.prioridade);
     }
 
     return {
@@ -102,15 +109,14 @@ const JobQueue = (function () {
          * @param {string} jobId
          */
         cancelar: function (jobId) {
-            // Remover da fila
+            var job = _emProcessamento[jobId] ||
+                _fila.filter(function (j) { return j.id === jobId; })[0];
+            if (!job) return;
             _fila = _fila.filter(function (j) { return j.id !== jobId; });
-            // Remover de processamento
-            var job = _emProcessamento[jobId];
-            if (job) {
-                job.estado = "canceled";
-                _concluidos[jobId] = job;
-                delete _emProcessamento[jobId];
-            }
+            delete _emProcessamento[jobId];
+            job.estado = "canceled";
+            job.atualizadoEm = new Date().toISOString();
+            _concluidos[jobId] = job;
         },
 
         /**

@@ -35,10 +35,10 @@ framework_agentnl/
 ├── src/
 │   ├── core/            # Módulos Python + TypeScript centrais
 │   └── apps_script/     # Módulos Google Apps Script (IIFE)
-├── tests/               # Testes (pytest + vitest)
+├── tests/               # Testes (pytest + node:test)
 ├── docs/                # Documentação complementar
 ├── pyproject.toml       # Config Python (deps, ruff, mypy, pytest)
-├── package.json         # Config Node (deps, eslint, prettier, vitest)
+├── package.json         # Config Node (deps, eslint, prettier)
 └── tsconfig.json        # Config TypeScript
 ```
 

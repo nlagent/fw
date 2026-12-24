@@ -9,8 +9,8 @@
     "npm": ">=9.0.0"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node --test tests/apps_script/*.test.mjs",
+    "test:watch": "node --test --watch tests/apps_script/*.test.mjs",
     "lint": "eslint src/apps_script/*.js src/core/*.ts",
     "lint:fix": "eslint --fix src/apps_script/*.js src/core/*.ts",
     "format": "prettier --write \"src/**/*.{js,ts,json,md}\"",
@@ -42,7 +42,6 @@
   "devDependencies": {
     "eslint": "^8.56.0",
     "prettier": "^3.2.5",
-    "typescript": "^5.3.3",
-    "vitest": "^1.2.2"
+    "typescript": "^5.3.3"
   }
 }

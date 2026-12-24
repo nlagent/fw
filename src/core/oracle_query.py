@@ -22,6 +22,8 @@ Autor: Framework NL-Agent, 2026
 from __future__ import annotations
 
 import json
+import math
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
@@ -45,6 +47,10 @@ class OracleRole(Enum):
     PRAGMATIC = "pragmatic"        # Adaptação contextual
 
 
+class OracleUnavailableError(RuntimeError):
+    """Não há oráculo configurado para responder à consulta."""
+
+
 class ModelTier(Enum):
     """
     Classificação do modelo conforme a dualidade LLM/LRM.
@@ -65,14 +71,18 @@ class OracleResponse:
     oracle_type: OracleType = OracleType.FIRST_ORDER
     model_tier: ModelTier = ModelTier.SYSTEM_1_LLM
     latency_ms: float = 0.0
+    simulated: bool = False  # resposta fictícia, pedida com simulate=True
+    degraded: bool = False  # pedia LRM, mas quem respondeu foi o LLM
 
     @property
     def is_high_confidence(self) -> bool:
-        return self.confidence >= 0.85
+        """Confiança alta vinda de um oráculo real e adequado à tarefa."""
+        return self.confidence >= 0.85 and not (self.simulated or self.degraded)
 
     @property
     def requires_human_review(self) -> bool:
-        return self.confidence < 0.70
+        """Baixa confiança, simulação ou modelo abaixo do pedido."""
+        return self.confidence < 0.70 or self.simulated or self.degraded
 
 
 @dataclass
@@ -93,6 +103,66 @@ class AlignmentResponse:
     confidence: float
     mapping: dict[str, str] = field(default_factory=dict)
     semantic_gaps: list[dict[str, str]] = field(default_factory=list)
+    simulated: bool = False
+
+
+# ---------------------------------------------------------------------------
+# Roteamento e leitura das respostas
+# ---------------------------------------------------------------------------
+
+# Casa palavras inteiras ou radicais no início da palavra: "leitura" não é
+# "lei" e "rotatividade" não é "rota".
+_LRM_PATTERN = re.compile(
+    r"\b(?:leis?|i?lega(?:l\w*|is)|rotas?|fundeb|pdde|pnae)\b"
+    r"|\b(?:calcul|cálcul|orçament|compliance|otimiz|nutricional|audit|verific"
+    r"|consistên|inconsistên)\w*"
+)
+
+_RELATIONS = {
+    "≡": "≡",
+    "⊑": "⊑",
+    "⊒": "⊒",
+    "⊥": "⊥",
+    "equivalent": "≡",
+    "subsumes": "⊑",
+    "superclass": "⊒",
+    "disjoint": "⊥",
+}
+
+
+def _extract_json(raw: Any, required_key: str) -> dict[str, Any] | None:
+    """Acha o primeiro objeto JSON com ``required_key``, mesmo cercado de texto."""
+    if not isinstance(raw, str):
+        return None
+    text = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", text):
+        try:
+            data, _ = decoder.raw_decode(text, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and required_key in data:
+            return data
+    return None
+
+
+def _valid_confidence(value: Any) -> float | None:
+    """Devolve a confiança em [0, 1] ou ``None`` se o valor não servir."""
+    if isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) and 0.0 <= number <= 1.0 else None
+
+
+def _text_list(value: Any) -> list[str]:
+    """Normaliza ``sources`` e ``caveats`` para lista de textos."""
+    if value is None:
+        return []
+    items = value if isinstance(value, list) else [value]
+    return [str(item) for item in items]
 
 
 # ---------------------------------------------------------------------------
@@ -108,17 +178,26 @@ class OracleQuery:
     Heurística de Roteamento (seção 7.1.3).
 
     Args:
-        llm_endpoint: endpoint do oráculo semântico (LLM)
-        lrm_endpoint: endpoint do oráculo raciocinador (LRM)
+        llm_endpoint: endpoint do oráculo semântico (LLM), com ``generate``
+        lrm_endpoint: endpoint do oráculo raciocinador (LRM), com ``generate``
+        simulate: se verdadeiro, responde com dados fictícios quando não há
+            endpoint. Sem isso, a consulta falha.
     """
 
     def __init__(
         self,
         llm_endpoint: Any = None,
         lrm_endpoint: Any = None,
+        simulate: bool = False,
     ) -> None:
+        for endpoint in (llm_endpoint, lrm_endpoint):
+            if endpoint is not None and not callable(
+                getattr(endpoint, "generate", None)
+            ):
+                raise TypeError("endpoint de oráculo precisa ter o método generate")
         self.llm = llm_endpoint
         self.lrm = lrm_endpoint
+        self.simulate = simulate
 
     # -----------------------------------------------------------------------
     # Consulta genérica com contexto
@@ -146,18 +225,21 @@ class OracleQuery:
         constraints = constraints or []
 
         # Heurística de Roteamento: determinar o modelo adequado
-        model_tier = self._classify_task(question, constraints)
+        wanted = self._classify_task(question, constraints)
         prompt = self._construct_prompt(question, context, constraints)
 
-        # Invocar o oráculo apropriado
-        if model_tier == ModelTier.SYSTEM_2_LRM and self.lrm:
-            raw = self._invoke_oracle(self.lrm, prompt)
-        elif self.llm:
-            raw = self._invoke_oracle(self.llm, prompt)
-        else:
+        endpoint, tier = self._select_endpoint(wanted)
+        if endpoint is None:
             raw = self._simulate_response(question)
+        else:
+            raw = self._invoke_oracle(endpoint, prompt)
 
-        return self._parse_response(raw, oracle_type, model_tier)
+        response = self._parse_response(raw, oracle_type, tier)
+        response.simulated = endpoint is None
+        if wanted == ModelTier.SYSTEM_2_LRM and tier == ModelTier.SYSTEM_1_LLM:
+            response.degraded = True
+            response.caveats.append("LRM indisponível: respondido pelo LLM")
+        return response
 
     # -----------------------------------------------------------------------
     # Consulta de alinhamento semântico
@@ -171,12 +253,15 @@ class OracleQuery:
         """
         prompt = self._construct_alignment_prompt(query)
 
-        if self.llm:
-            raw = self._invoke_oracle(self.llm, prompt)
+        endpoint, _ = self._select_endpoint(ModelTier.SYSTEM_1_LLM)
+        if endpoint is None:
+            raw = self._simulate_alignment()
         else:
-            raw = self._simulate_alignment(query)
+            raw = self._invoke_oracle(endpoint, prompt)
 
-        return self._parse_alignment(raw)
+        response = self._parse_alignment(raw)
+        response.simulated = endpoint is None
+        return response
 
     # -----------------------------------------------------------------------
     # Métodos Internos
@@ -198,12 +283,31 @@ class OracleQuery:
             "audit", "verific", "consistên",
         ]
 
-        text = (question + " ".join(constraints)).lower()
-        for kw in lrm_keywords:
-            if kw in text:
-                return ModelTier.SYSTEM_2_LRM
+        text = " ".join([question, *constraints]).lower()
+        if _LRM_PATTERN.search(text):
+            return ModelTier.SYSTEM_2_LRM
 
         return ModelTier.SYSTEM_1_LLM
+
+    def _select_endpoint(self, wanted: ModelTier) -> tuple[Any, ModelTier]:
+        """
+        Escolhe o endpoint e informa o nível de quem vai de fato responder.
+
+        Sem o nível pedido, usa o outro. Sem nenhum, só prossegue no modo de
+        simulação (endpoint ``None``).
+        """
+        options = [
+            (self.llm, ModelTier.SYSTEM_1_LLM),
+            (self.lrm, ModelTier.SYSTEM_2_LRM),
+        ]
+        if wanted == ModelTier.SYSTEM_2_LRM:
+            options.reverse()
+        for endpoint, tier in options:
+            if endpoint is not None:
+                return endpoint, tier
+        if self.simulate:
+            return None, wanted
+        raise OracleUnavailableError("nenhum oráculo configurado")
 
     def _construct_prompt(
         self, question: str, context: str, constraints: list[str]
@@ -255,66 +359,73 @@ Responda em JSON."""
 
     def _invoke_oracle(self, endpoint: Any, prompt: str) -> str:
         """Invoca o oráculo (LLM ou LRM) com o prompt construído."""
-        if hasattr(endpoint, "generate"):
-            return endpoint.generate(prompt)
-        return self._simulate_response(prompt)
+        return str(endpoint.generate(prompt))
 
     def _simulate_response(self, question: str) -> str:
-        """Simulação para ambiente sem oráculo real."""
+        """Resposta fictícia, com confiança zero."""
         return json.dumps({
             "answer": f"[Resposta simulada para: {question[:80]}...]",
-            "confidence": 0.75,
-            "sources": ["simulação_local"],
+            "confidence": 0.0,
+            "sources": [],
             "caveats": ["Oráculo não conectado — resposta simulada"],
         })
 
-    def _simulate_alignment(self, query: SemanticAlignmentQuery) -> str:
-        """Simulação de alinhamento semântico."""
+    def _simulate_alignment(self) -> str:
+        """Alinhamento fictício: não afirma correspondência nenhuma."""
         return json.dumps({
-            "relation": "subsumes",
-            "confidence": 0.89,
-            "mapping": {
-                f"{query.source_concept}.name": f"{query.target_concept}.id",
-                f"{query.source_concept}.description": f"{query.target_concept}.description",
-            },
+            "relation": "⊥",
+            "confidence": 0.0,
+            "mapping": {},
             "semantic_gaps": [
-                {
-                    "gap": f"{query.target_concept}.tags não presente em {query.source_concept}",
-                    "resolution": f"Derivar de {query.source_concept}.description via NLP",
-                }
+                {"gap": "oráculo não conectado", "resolution": "nenhuma"}
             ],
         })
 
     def _parse_response(
         self, raw: str, oracle_type: OracleType, model_tier: ModelTier
     ) -> OracleResponse:
-        """Parseia resposta do oráculo em estrutura tipada."""
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            data = {"answer": raw, "confidence": 0.5, "sources": [], "caveats": ["Parse falhou"]}
+        """Parseia resposta do oráculo; o que for inválido vale confiança 0."""
+        data = _extract_json(raw, "answer")
+        if data is None:
+            return OracleResponse(
+                answer=raw,
+                confidence=0.0,
+                caveats=["Parse falhou"],
+                oracle_type=oracle_type,
+                model_tier=model_tier,
+            )
+
+        answer = data["answer"]
+        if not isinstance(answer, str):
+            answer = json.dumps(answer, ensure_ascii=False)
+        caveats = _text_list(data.get("caveats"))
+        confidence = _valid_confidence(data.get("confidence"))
+        if confidence is None:
+            confidence = 0.0
+            caveats.append("Confiança ausente ou inválida")
 
         return OracleResponse(
-            answer=data.get("answer", ""),
-            confidence=data.get("confidence", 0.5),
-            sources=data.get("sources", []),
-            caveats=data.get("caveats", []),
+            answer=answer,
+            confidence=confidence,
+            sources=_text_list(data.get("sources")),
+            caveats=caveats,
             oracle_type=oracle_type,
             model_tier=model_tier,
         )
 
     def _parse_alignment(self, raw: str) -> AlignmentResponse:
-        """Parseia resposta de alinhamento."""
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            data = {"relation": "⊥", "confidence": 0.0, "mapping": {}, "semantic_gaps": []}
+        """Parseia resposta de alinhamento; o que for inválido vale ⊥."""
+        data = _extract_json(raw, "relation") or {}
+        relation = _RELATIONS.get(str(data.get("relation", "⊥")).strip().lower(), "⊥")
+        confidence = _valid_confidence(data.get("confidence"))
+        mapping = data.get("mapping")
+        gaps = data.get("semantic_gaps")
 
         return AlignmentResponse(
-            relation=data.get("relation", "⊥"),
-            confidence=data.get("confidence", 0.0),
-            mapping=data.get("mapping", {}),
-            semantic_gaps=data.get("semantic_gaps", []),
+            relation=relation,
+            confidence=0.0 if confidence is None else confidence,
+            mapping=mapping if isinstance(mapping, dict) else {},
+            semantic_gaps=gaps if isinstance(gaps, list) else [],
         )
 
 
@@ -323,7 +434,7 @@ Responda em JSON."""
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    oracle = OracleQuery()
+    oracle = OracleQuery(simulate=True)
 
     print("=" * 60)
     print("  CONSULTA ORACULAR — Demonstração")

@@ -9,7 +9,13 @@ Exporta os componentes principais:
 
 from src.core.semantic_translator import SemanticTranslator, Protocol, TranslationResult
 from src.core.nl_reasoner import NLReasoner, ConsistencyReport, ConsistencyLevel
-from src.core.oracle_query import OracleQuery, OracleResponse, OracleType, ModelTier
+from src.core.oracle_query import (
+    ModelTier,
+    OracleQuery,
+    OracleResponse,
+    OracleType,
+    OracleUnavailableError,
+)
 
 __all__ = [
     "SemanticTranslator",
@@ -21,5 +27,6 @@ __all__ = [
     "OracleQuery",
     "OracleResponse",
     "OracleType",
+    "OracleUnavailableError",
     "ModelTier",
 ]
